@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart task prioritization with Eisenhower Matrix">
+    <title>PriorityFlow Pro | Smart Task Matrix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="logo-section">
+            <h1>⚡ PriorityFlow Pro</h1>
+            <p class="subtitle">Smart task prioritization with Eisenhower Matrix</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="app.exportData()" aria-label="Export data">
+                📊 Export
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="app.importData()" aria-label="Import data">
+                📥 Import
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="app.clearAll()" aria-label="Clear all tasks">
+                🗑️ Clear All
+            </button>
+        </div>
+    </header>
+
+    <!-- Stats Dashboard -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Tasks</div>
+            <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Do First</div>
+            <div class="stat-value stat-q1" id="statQ1">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Schedule</div>
+            <div class="stat-value stat-q2" id="statQ2">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completion Rate</div>
+            <div class="stat-value" id="statComplete">0%</div>
+        </div>
+    </div>
+
+    <!-- Input Panel -->
+    <div class="input-panel">
+        <div class="input-row">
+            <div class="form-group">
+                <label for="taskName">Task Name</label>
+                <input 
+                    type="text" 
+                    id="taskName" 
+                    placeholder="What needs to be done?"
+                    aria-label="Task name"
+                >
+            </div>
+            <div class="form-group">
+                <label for="urgency">Urgency</label>
+                <div class="slider-container">
+                    <span class="slider-value" id="urgencyVal">3</span>
+                    <input 
+                        type="range" 
+                        id="urgency" 
+                        min="1" 
+                        max="5" 
+                        value="3"
+                        aria-label="Urgency level"
+                    >
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="importance">Importance</label>
+                <div class="slider-container">
+                    <span class="slider-value" id="importanceVal">3</span>
+                    <input 
+                        type="range" 
+                        id="importance" 
+                        min="1" 
+                        max="5" 
+                        value="3"
+                        aria-label="Importance level"
+                    >
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="app.addTask()" aria-label="Add task">
+                ➕ Add Task
+            </button>
+        </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="controls">
+        <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Search tasks..."
+                aria-label="Search tasks"
+            >
+        </div>
+        <div class="filter-group">
+            <button 
+                class="btn btn-secondary btn-sm filter-btn active" 
+                onclick="app.filterQuadrant('all')" 
+                id="filterAll"
+            >
+                All
+            </button>
+            <button 
+                class="btn btn-secondary btn-sm filter-btn" 
+                onclick="app.filterQuadrant('q1')" 
+                id="filterQ1"
+            >
+                Do First
+            </button>
+            <button 
+                class="btn btn-secondary btn-sm filter-btn" 
+                onclick="app.filterQuadrant('q2')" 
+                id="filterQ2"
+            >
+                Schedule
+            </button>
+            <button 
+                class="btn btn-secondary btn-sm filter-btn" 
+                onclick="app.filterQuadrant('q3')" 
+                id="filterQ3"
+            >
+                Delegate
+            </button>
+        </div>
+    </div>
+
+    <!-- Eisenhower Matrix Grid -->
+    <div class="matrix-grid" id="matrixGrid">
+        <!-- Quadrant 1: Do First -->
+        <div class="quadrant q1">
+            <div class="q-header">
+                <span class="q-title">🔥 Do First</span>
+                <span class="q-badge" id="badgeQ1">0</span>
+            </div>
+            <div class="task-list" id="listQ1">
+                <div class="empty-state">No urgent & important tasks</div>
+            </div>
+        </div>
+
+        <!-- Quadrant 2: Schedule -->
+        <div class="quadrant q2">
+            <div class="q-header">
+                <span class="q-title">📅 Schedule</span>
+                <span class="q-badge" id="badgeQ2">0</span>
+            </div>
+            <div class="task-list" id="listQ2">
+                <div class="empty-state">No important tasks to schedule</div>
+            </div>
+        </div>
+
+        <!-- Quadrant 3: Delegate -->
+        <div class="quadrant q3">
+            <div class="q-header">
+                <span class="q-title">👥 Delegate</span>
+                <span class="q-badge" id="badgeQ3">0</span>
+            </div>
+            <div class="task-list" id="listQ3">
+                <div class="empty-state">No tasks to delegate</div>
+            </div>
+        </div>
+
+        <!-- Quadrant 4: Delete -->
+        <div class="quadrant q4">
+            <div class="q-header">
+                <span class="q-title">🗑️ Delete</span>
+                <span class="q-badge" id="badgeQ4">0</span>
+            </div>
+            <div class="task-list" id="listQ4">
+                <div class="empty-state">No low-priority tasks</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div class="modal" id="editModal" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Edit Task</h2>
+            <button class="close-btn" onclick="app.closeModal()" aria-label="Close modal">
+                ×
+            </button>
+        </div>
+        <div class="modal-form">
+            <div class="form-group">
+                <label for="editTaskName">Task Name</label>
+                <input type="text" id="editTaskName" aria-label="Edit task name">
+            </div>
+            <div class="form-group">
+                <label for="editUrgency">Urgency</label>
+                <div class="slider-container">
+                    <span class="slider-value" id="editUrgencyVal">3</span>
+                    <input 
+                        type="range" 
+                        id="editUrgency" 
+                        min="1" 
+                        max="5" 
+                        value="3"
+                        aria-label="Edit urgency level"
+                    >
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editImportance">Importance</label>
+                <div class="slider-container">
+                    <span class="slider-value" id="editImportanceVal">3</span>
+                    <input 
+                        type="range" 
+                        id="editImportance" 
+                        min="1" 
+                        max="5" 
+                        value="3"
+                        aria-label="Edit importance level"
+                    >
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="app.closeModal()">
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="app.saveEdit()">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
